@@ -65,12 +65,24 @@ export default function HomeScreen({ navigation }: any) {
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
-            <View style={styles.header}>
-                <Text style={styles.title}>🔥 인기 라이딩 코스</Text>
-                <Text style={styles.subtitle}>라이더들이 인정한 최고의 테마 코스들</Text>
-            </View>
-
             <FlatList
+                ListHeaderComponent={
+                    <>
+                        <TouchableOpacity style={styles.bannerContainer} activeOpacity={0.9}>
+                            <ImageBackground
+                                source={{ uri: 'https://images.unsplash.com/photo-1558981285-6f0c94958bb6?q=80&w=800&auto=format&fit=crop' }}
+                                style={styles.bannerBg}
+                                imageStyle={styles.bannerImage}
+                            >
+                                <View style={styles.bannerOverlay}>
+                                    <Text style={styles.bannerBadge}>추천 테마</Text>
+                                    <Text style={styles.bannerTitle}>해안도로 달리기 좋은 날 🌊</Text>
+                                    <Text style={styles.bannerSubtitle}>바닷바람 맞으며 떠나는 힐링 라이딩 코스</Text>
+                                </View>
+                            </ImageBackground>
+                        </TouchableOpacity>
+                    </>
+                }
                 data={allRoutes}
                 keyExtractor={(item) => item.id}
                 renderItem={renderRouteCard}
@@ -100,8 +112,52 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: '#AAA',
     },
-    listContainer: {
+    bannerContainer: {
         paddingHorizontal: 20,
+        marginTop: 16,
+        marginBottom: 20,
+    },
+    bannerBg: {
+        width: '100%',
+        height: 160,
+        justifyContent: 'flex-end',
+    },
+    bannerImage: {
+        borderRadius: 16,
+    },
+    bannerOverlay: {
+        padding: 16,
+        backgroundColor: 'rgba(0,0,0,0.3)',
+        borderRadius: 16,
+    },
+    bannerBadge: {
+        backgroundColor: '#FF6B6B',
+        alignSelf: 'flex-start',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 8,
+        marginBottom: 8,
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#FFF',
+    },
+    bannerTitle: {
+        color: '#FFF',
+        fontSize: 22,
+        fontWeight: 'bold',
+        marginBottom: 4,
+        textShadowColor: 'rgba(0,0,0,0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
+    },
+    bannerSubtitle: {
+        color: '#EEE',
+        fontSize: 14,
+        textShadowColor: 'rgba(0,0,0,0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
+    },
+    listContainer: {
         paddingBottom: 20,
     },
     card: {

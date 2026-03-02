@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity, Linking, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { mockRoutes } from '../constants/mockData';
+import MapView, { Marker, Polyline } from '../components/Map';
 
 export default function CafeDetailScreen({ route, navigation }: any) {
     const { cafe, selectedRouteId } = route.params;
@@ -32,6 +33,21 @@ export default function CafeDetailScreen({ route, navigation }: any) {
         }
     };
 
+    // Calculate map region based on cafe or route
+    const mapRegion = selectedRoute && selectedRoute.poly_coordinates.length > 0
+        ? {
+            latitude: selectedRoute.poly_coordinates[Math.floor(selectedRoute.poly_coordinates.length / 2)].latitude,
+            longitude: selectedRoute.poly_coordinates[Math.floor(selectedRoute.poly_coordinates.length / 2)].longitude,
+            latitudeDelta: 0.15,
+            longitudeDelta: 0.15,
+        }
+        : {
+            latitude: cafe.latitude,
+            longitude: cafe.longitude,
+            latitudeDelta: 0.05,
+            longitudeDelta: 0.05,
+        };
+
     return (
         <View style={styles.container}>
             <TouchableOpacity
@@ -41,9 +57,42 @@ export default function CafeDetailScreen({ route, navigation }: any) {
                 <Ionicons name="arrow-back" size={24} color="#FFF" />
             </TouchableOpacity>
 
-            <ScrollView>
-                <Image source={{ uri: cafe.image_url }} style={styles.image} />
+            <ScrollView showsVerticalScrollIndicator={false}>
+                {/* Map Section */}
+                <View style={styles.mapContainer}>
+                    <MapView
+                        style={styles.map}
+                        initialRegion={mapRegion}
+                        region={mapRegion}
+                    >
+                        {/* Always show the Cafe marker */}
+                        <Marker
+                            coordinate={{ latitude: cafe.latitude, longitude: cafe.longitude }}
+                            title={cafe.name}
+                            description={cafe.parking_info}
+                            pinColor="#FF6B6B"
+                        />
 
+                        {/* Render the selected route polyline */}
+                        {selectedRoute && selectedRoute.poly_coordinates && (
+                            <Polyline
+                                coordinates={selectedRoute.poly_coordinates}
+                                strokeColor="#4DA8DA" // blue tone for route
+                                strokeWidth={4}
+                            />
+                        )}
+                        {/* Visual marker for Route Start if applicable */}
+                        {selectedRoute && selectedRoute.poly_coordinates.length > 0 && (
+                            <Marker
+                                coordinate={selectedRoute.poly_coordinates[0]}
+                                title="코스 출발점"
+                                pinColor="#4DA8DA"
+                            />
+                        )}
+                    </MapView>
+                </View>
+
+                {/* Cafe Info Section */}
                 <View style={styles.content}>
                     <Text style={styles.title}>{cafe.name}</Text>
                     <Text style={styles.description}>{cafe.description}</Text>
@@ -113,12 +162,21 @@ const styles = StyleSheet.create({
         padding: 8,
         borderRadius: 20,
     },
-    image: {
+    mapContainer: {
         width: '100%',
-        height: 250,
+        height: 300,
+        backgroundColor: '#333',
+    },
+    map: {
+        width: '100%',
+        height: '100%',
     },
     content: {
         padding: 20,
+        backgroundColor: '#1E1E1E',
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        marginTop: -20, // Overlap the map slightly
     },
     title: {
         color: '#FFFFFF',
@@ -135,7 +193,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: 24,
-        backgroundColor: '#333',
+        backgroundColor: '#2A2A2A',
         padding: 12,
         borderRadius: 8,
     },
@@ -184,7 +242,8 @@ const styles = StyleSheet.create({
         color: '#FF6B6B',
     },
     startDriveContainer: {
-        marginTop: 20,
+        marginTop: 10,
+        marginBottom: 30, // Extra bottom padding for scroll view
         alignItems: 'center',
     },
     startButton: {
